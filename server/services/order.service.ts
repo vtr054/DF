@@ -194,6 +194,8 @@ async function triggerStatusChangeNotification(userId: number, orderId: string, 
 export function mapToLegacyOrder(dbOrder: any) {
   return {
     id: dbOrder.id,
+    user_name: dbOrder.user_name,
+    user_email: dbOrder.user_email,
     service: dbOrder.service_names || 'General Filing Services',
     date: dbOrder.created_at ? formatLegacyDate(new Date(dbOrder.created_at)) : formatLegacyDate(new Date()),
     amount: formatCurrency(dbOrder.total_amount),

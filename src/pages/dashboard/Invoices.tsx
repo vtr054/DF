@@ -23,11 +23,12 @@ export default function Invoices() {
     })
       .then(res => res.json())
       .then(data => {
-        setInvoices(data);
+        setInvoices(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch(err => {
         console.error('Failed to fetch invoices:', err);
+        setInvoices([]);
         setLoading(false);
       });
   }, []);
@@ -105,27 +106,41 @@ export default function Invoices() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {invoices.map((invoice) => (
-                <tr key={invoice.id} className="hover:bg-slate-50/50 transition-colors group">
-                  <td className="px-6 py-4 text-sm font-bold text-dark">{invoice.id}</td>
-                  <td className="px-6 py-4 text-sm text-slate-500">{invoice.date}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-slate-700">{invoice.service}</td>
-                  <td className="px-6 py-4 text-sm font-bold text-dark">{invoice.amount}</td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
-                      invoice.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                    }`}>
-                      {invoice.status === 'Paid' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
-                      {invoice.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="p-2 text-slate-400 hover:text-dark transition-colors rounded-lg hover:bg-slate-100 inline-flex">
-                      <Download className="h-5 w-5" />
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                    Loading invoices...
                   </td>
                 </tr>
-              ))}
+              ) : invoices.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-8 text-center text-slate-500 font-medium">
+                    No invoices found.
+                  </td>
+                </tr>
+              ) : (
+                invoices.map((invoice) => (
+                  <tr key={invoice.id} className="hover:bg-slate-50/50 transition-colors group">
+                    <td className="px-6 py-4 text-sm font-bold text-dark">{invoice.id}</td>
+                    <td className="px-6 py-4 text-sm text-slate-500">{invoice.date}</td>
+                    <td className="px-6 py-4 text-sm font-medium text-slate-700">{invoice.service}</td>
+                    <td className="px-6 py-4 text-sm font-bold text-dark">{invoice.amount}</td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
+                        invoice.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                      }`}>
+                        {invoice.status === 'Paid' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
+                        {invoice.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button className="p-2 text-slate-400 hover:text-dark transition-colors rounded-lg hover:bg-slate-100 inline-flex">
+                        <Download className="h-5 w-5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

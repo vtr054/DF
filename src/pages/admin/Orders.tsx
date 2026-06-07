@@ -469,11 +469,11 @@ export default function AdminOrders() {
                 <div className="space-y-6">
                    <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl mb-4 border border-slate-100">
                     <div className="h-12 w-12 bg-white rounded-full flex items-center justify-center shadow-sm text-lg font-bold text-dark">
-                      {selectedOrder.user_name.charAt(0)}
+                      {selectedOrder.user_name?.charAt(0) || 'U'}
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-dark">{selectedOrder.user_name}</p>
-                      <p className="text-xs text-slate-500">{selectedOrder.user_email}</p>
+                      <p className="text-sm font-bold text-dark">{selectedOrder.user_name || 'N/A'}</p>
+                      <p className="text-xs text-slate-500">{selectedOrder.user_email || 'N/A'}</p>
                     </div>
                   </div>
 

@@ -39,10 +39,16 @@ router.get('/orders', async (req, res, next) => {
  */
 router.put('/orders/:order_id', async (req, res, next) => {
   try {
-    const { status, amount } = req.body;
+    let { status, amount } = req.body;
     const orderId = req.params.order_id;
 
     if (status !== undefined) {
+      const normalized = status.toLowerCase();
+      if (normalized === 'processing') status = 'in_progress';
+      else if (normalized === 'action required') status = 'rejected';
+      else if (normalized === 'completed') status = 'completed';
+      else if (normalized === 'placed') status = 'placed';
+
       const validation = validateOrderStatus(status);
       if (!validation.isValid) {
         return res.status(400).json({ error: 'Validation failed', details: validation.errors });
@@ -73,10 +79,16 @@ router.put('/orders/:order_id', async (req, res, next) => {
  */
 router.patch('/orders/:order_id', async (req, res, next) => {
   try {
-    const { status, amount } = req.body;
+    let { status, amount } = req.body;
     const orderId = req.params.order_id;
 
     if (status !== undefined) {
+      const normalized = status.toLowerCase();
+      if (normalized === 'processing') status = 'in_progress';
+      else if (normalized === 'action required') status = 'rejected';
+      else if (normalized === 'completed') status = 'completed';
+      else if (normalized === 'placed') status = 'placed';
+
       const validation = validateOrderStatus(status);
       if (!validation.isValid) {
         return res.status(400).json({ error: 'Validation failed', details: validation.errors });
@@ -107,7 +119,13 @@ router.patch('/orders/:order_id', async (req, res, next) => {
  */
 router.patch('/orders/:order_id/status', async (req, res, next) => {
   try {
-    const { status } = req.body;
+    let { status } = req.body;
+    const normalized = status ? status.toLowerCase() : '';
+    if (normalized === 'processing') status = 'in_progress';
+    else if (normalized === 'action required') status = 'rejected';
+    else if (normalized === 'completed') status = 'completed';
+    else if (normalized === 'placed') status = 'placed';
+
     const validation = validateOrderStatus(status);
     if (!validation.isValid) {
       return res.status(400).json({ error: 'Validation failed', details: validation.errors });
@@ -314,11 +332,7 @@ router.get('/users', async (req, res, next) => {
   }
 });
 
-/**
- * PUT /api/admin/users/:id/role
- * Modify administrative user rights (Super Admin only guard)
- */
-router.put('/users/:id/role', requireSuperAdmin, async (req, res, next) => {
+const updateUserRoleHandler = async (req: any, res: any, next: any) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid user ID format' });
@@ -337,6 +351,9 @@ router.put('/users/:id/role', requireSuperAdmin, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-});
+};
+
+router.put('/users/:id/role', requireSuperAdmin, updateUserRoleHandler);
+router.patch('/users/:id/role', requireSuperAdmin, updateUserRoleHandler);
 
 export default router;

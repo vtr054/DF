@@ -1532,6 +1532,8 @@ async function triggerStatusChangeNotification(userId, orderId, status) {
 function mapToLegacyOrder(dbOrder) {
   return {
     id: dbOrder.id,
+    user_name: dbOrder.user_name,
+    user_email: dbOrder.user_email,
     service: dbOrder.service_names || "General Filing Services",
     date: dbOrder.created_at ? formatLegacyDate(new Date(dbOrder.created_at)) : formatLegacyDate(/* @__PURE__ */ new Date()),
     amount: formatCurrency(dbOrder.total_amount),
@@ -1637,9 +1639,14 @@ router4.get("/orders", async (req, res, next) => {
 });
 router4.put("/orders/:order_id", async (req, res, next) => {
   try {
-    const { status, amount } = req.body;
+    let { status, amount } = req.body;
     const orderId = req.params.order_id;
     if (status !== void 0) {
+      const normalized = status.toLowerCase();
+      if (normalized === "processing") status = "in_progress";
+      else if (normalized === "action required") status = "rejected";
+      else if (normalized === "completed") status = "completed";
+      else if (normalized === "placed") status = "placed";
       const validation = validateOrderStatus(status);
       if (!validation.isValid) {
         return res.status(400).json({ error: "Validation failed", details: validation.errors });
@@ -1663,9 +1670,14 @@ router4.put("/orders/:order_id", async (req, res, next) => {
 });
 router4.patch("/orders/:order_id", async (req, res, next) => {
   try {
-    const { status, amount } = req.body;
+    let { status, amount } = req.body;
     const orderId = req.params.order_id;
     if (status !== void 0) {
+      const normalized = status.toLowerCase();
+      if (normalized === "processing") status = "in_progress";
+      else if (normalized === "action required") status = "rejected";
+      else if (normalized === "completed") status = "completed";
+      else if (normalized === "placed") status = "placed";
       const validation = validateOrderStatus(status);
       if (!validation.isValid) {
         return res.status(400).json({ error: "Validation failed", details: validation.errors });
@@ -1689,7 +1701,12 @@ router4.patch("/orders/:order_id", async (req, res, next) => {
 });
 router4.patch("/orders/:order_id/status", async (req, res, next) => {
   try {
-    const { status } = req.body;
+    let { status } = req.body;
+    const normalized = status ? status.toLowerCase() : "";
+    if (normalized === "processing") status = "in_progress";
+    else if (normalized === "action required") status = "rejected";
+    else if (normalized === "completed") status = "completed";
+    else if (normalized === "placed") status = "placed";
     const validation = validateOrderStatus(status);
     if (!validation.isValid) {
       return res.status(400).json({ error: "Validation failed", details: validation.errors });
@@ -1833,7 +1850,7 @@ router4.get("/users", async (req, res, next) => {
     next(error);
   }
 });
-router4.put("/users/:id/role", requireSuperAdmin, async (req, res, next) => {
+var updateUserRoleHandler = async (req, res, next) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: "Invalid user ID format" });
@@ -1849,7 +1866,9 @@ router4.put("/users/:id/role", requireSuperAdmin, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-});
+};
+router4.put("/users/:id/role", requireSuperAdmin, updateUserRoleHandler);
+router4.patch("/users/:id/role", requireSuperAdmin, updateUserRoleHandler);
 var admin_routes_default = router4;
 
 // server/routes/compliance.routes.ts

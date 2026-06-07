@@ -29,7 +29,7 @@ export default function Login() {
         localStorage.setItem('token', result.token);
         localStorage.setItem('user', JSON.stringify(result.user));
         
-        if (result.user.role === 'admin') {
+        if (result.user.role === 'admin' || result.user.role === 'super_admin') {
           navigate('/admin');
         } else {
           navigate('/dashboard');

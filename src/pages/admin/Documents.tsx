@@ -43,7 +43,7 @@ export default function AdminDocuments() {
     setError(null);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin/documents', {
+      const response = await fetch('/api/documents/admin/list', {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch documents');
@@ -84,7 +84,7 @@ export default function AdminDocuments() {
     setDownloading(doc.id);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/documents/${doc.id}/file`, {
+      const response = await fetch(`/api/documents/admin/${doc.id}/file`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('File not found on server');
@@ -109,7 +109,7 @@ export default function AdminDocuments() {
     if (!newName || newName === doc.name) return;
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/documents/${doc.id}/rename`, {
+      const response = await fetch(`/api/documents/admin/${doc.id}/rename`, {
         method: 'PATCH',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -128,7 +128,7 @@ export default function AdminDocuments() {
     if (!confirm('Are you sure you want to delete this document? (Admin action: this handles all user files)')) return;
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`/api/admin/documents/${id}`, {
+      const response = await fetch(`/api/documents/admin/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

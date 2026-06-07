@@ -1,10 +1,10 @@
 import mysql from 'mysql2/promise';
 
 const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'u149740700_DeccanFilings',
-  password: process.env.DB_PASSWORD || 'DeccanFilings@2026',
-  database: process.env.DB_NAME || 'u149740700_DeccanFilings',
+  host: process.env.DB_HOST !== undefined ? process.env.DB_HOST : 'localhost',
+  user: process.env.DB_USER !== undefined ? process.env.DB_USER : 'u149740700_DeccanFilings',
+  password: process.env.DB_PASSWORD !== undefined ? process.env.DB_PASSWORD : 'DeccanFilings@2026',
+  database: process.env.DB_NAME !== undefined ? process.env.DB_NAME : 'u149740700_DeccanFilings',
   connectTimeout: 10000
 };
 

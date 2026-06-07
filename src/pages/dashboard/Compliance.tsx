@@ -14,11 +14,20 @@ interface ComplianceTask {
 }
 
 const generateGoogleCalendarUrl = (task: ComplianceTask) => {
-  const [month, day, year] = task.dueDate.replace(',', '').split(' ');
-  const monthMap: Record<string, string> = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
-  const formattedMonth = monthMap[month];
-  const formattedDay = day.padStart(2, '0');
-  const dateStr = `${year}${formattedMonth}${formattedDay}`;
+  let dateStr = '';
+  if (task.dueDate.includes('-')) {
+    const parts = task.dueDate.split('-');
+    if (parts.length === 3) {
+      dateStr = `${parts[0]}${parts[1]}${parts[2]}`;
+    }
+  } else {
+    const [month, day, year] = task.dueDate.replace(',', '').split(' ');
+    const monthMap: Record<string, string> = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+    const formattedMonth = monthMap[month] || '01';
+    const formattedDay = (day || '01').padStart(2, '0');
+    const formattedYear = year || '2026';
+    dateStr = `${formattedYear}${formattedMonth}${formattedDay}`;
+  }
   
   const baseUrl = 'https://www.google.com/calendar/render?action=TEMPLATE';
   const text = encodeURIComponent(task.title);

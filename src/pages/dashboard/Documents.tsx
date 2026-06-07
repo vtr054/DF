@@ -185,6 +185,10 @@ export default function Documents() {
         return;
       }
       setSelectedFile(file);
+      setNewDoc(prev => ({
+        ...prev,
+        name: prev.name || file.name
+      }));
     }
   };
 

@@ -161,11 +161,11 @@ export default function ActivityLog() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="h-7 w-7 bg-slate-100 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-600">
-                          {log.user_name.charAt(0)}
+                          {log.user_name?.charAt(0) || 'U'}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-dark truncate">{log.user_name}</p>
-                          <p className="text-xs text-slate-400 truncate">{log.user_email}</p>
+                          <p className="text-sm font-medium text-dark truncate">{log.user_name || 'N/A'}</p>
+                          <p className="text-xs text-slate-400 truncate">{log.user_email || 'N/A'}</p>
                         </div>
                       </div>
                     </td>
